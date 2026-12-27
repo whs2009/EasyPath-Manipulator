@@ -138,7 +138,8 @@ class MappingRaster:
             return {"verified":True,"files":files}
         if self.stack:
             return write_focus_work(self,Path(work),fmt,max_file_bytes=limit,bits=settings.bits,loss=settings.loss,
-                  distance=settings.distance,dicom=dicom,thickness_um=None,check_cancel=self.check)
+                  distance=settings.distance,dicom=dicom,thickness_um=None,check_cancel=self.check,
+                  parallel_generate=settings.parallel_generate)
         read=partial(self.read,0)
         args={"max_file_bytes":limit,"check_cancel":self.check}
         if fmt=="ep":
@@ -146,7 +147,7 @@ class MappingRaster:
             if settings.bits<8:updates.update(profile="rgb-jxl-precision-v1",channel_bits=settings.bits,maximum_nrmse_percent=settings.loss)
             elif settings.loss:updates.update(profile="rgb8-jxl-bounded-lossy-v1",maximum_nrmse_percent=settings.loss)
             return write_ep_streaming_artifact(dest,EPMetadata.model_validate(meta.model_dump()|updates),read,
-                       max_workspace_bytes=budget["reference_bytes"],jxl_distance=settings.distance,**args)
+                       max_workspace_bytes=budget["reference_bytes"],jxl_distance=settings.distance,parallel_generate=settings.parallel_generate,**args)
         with RGBPyramid.build(Path(work)/"reference",meta,read,max_workspace_bytes=budget["reference_bytes"],check_cancel=self.check) as pyr:
             if fmt=="tiff":return write_tiff_artifact(dest,pyr,**args)
             if dicom is None:raise ValueError("Verified DICOM facts required.")

@@ -13,7 +13,7 @@ class Editor:
     def __init__(self,hospital):
         self.hospital=hospital;self.p=Project();self.frame=0;self.src=-1;self.sel=-1
         self.view=(0,0,1);self.dim=(700,500);self.cache=OrderedDict()
-        self.srgb=True;self.bits=8;self.loss=5;self.distance=4;self.facts='';self.points=[]
+        self.srgb=True;self.parallel_generate=True;self.bits=8;self.loss=5;self.distance=4;self.facts='';self.points=[]
         self.cancel=threading.Event();self.worker=None;self.status='';self.dirty=False
     @property
     def f(self):return self.p.frames[self.frame]
@@ -132,15 +132,17 @@ class Editor:
         elif cmd=='resetcrop':self.pick().crop=[];self.points=[]
         elif cmd=='clear':self.points=[];return ''
         elif cmd=='facts':self.facts=s;return ''
+        elif cmd=='parallel':self.parallel_generate=bool(a);return ''
         elif cmd=='settings':self.bits=int(a);self.loss=int(b);self.distance=int(s);return ''
         elif cmd=='export':
+            parallel=self.parallel_generate
             model=self.p.model_copy(deep=True);self.cancel.clear();self.status='Exporting...'
             if Path(s).suffix.lower()=='.dcm' and not self.facts:raise ValueError('Choose verified DICOM facts first.')
             def check():
                 if self.cancel.is_set():raise ValueError('Export cancelled.')
             def run():
                 try:
-                    generate(model,s,hospital=self.hospital,srgb=self.srgb,bits=self.bits,loss=self.loss,distance=self.distance,facts=self.facts,check=check)
+                    generate(model,s,hospital=self.hospital,srgb=self.srgb,bits=self.bits,loss=self.loss,distance=self.distance,facts=self.facts,check=check,parallel_generate=parallel)
                     self.status='Saved: '+s
                 except Exception as exc:self.status='Export failed: '+str(exc)
             self.worker=threading.Thread(target=run);self.worker.start();return ''

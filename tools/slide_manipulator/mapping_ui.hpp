@@ -151,7 +151,7 @@ struct UI {
     Fl_Scroll *strip;Fl_Button *tabs[23]{},*left,*right,*del,*add,*open,*whole,*region,*remove,*manip;
     Fl_Group *input,*layer,*output,*rule,*body;Canvas *preview,*outprev;
     Fl_Hold_Browser *inputs,*sources,*objects,*mergedSource;Fl_Input *name,*dist;
-    Fl_Check_Button *srgb;Fl_Spinner *bits,*loss,*jxl;Fl_Choice *format;Fl_Box*status;
+    Fl_Check_Button *srgb,*parallel;Fl_Spinner *bits,*loss,*jxl;Fl_Choice *format;Fl_Box*status;
     Fl_Button *cancel,*outopen,*outwhole,*outregion,*outremove,*outalign,*generate,*facts,*reset;
     Fl_Hold_Browser *outobjects;std::vector<string> titles;int tab=0,fi=0,oi=-1,row=-1;bool exporting=false;
     static constexpr int OUT=21,RULE=22;
@@ -193,6 +193,8 @@ struct UI {
         generate=btn(882,382,206,"Generate slide","export");style(generate,blue());
         format=new Fl_Choice(88,510,91,28,"Format");format->add("EP|TIFF|DICOM");format->value(0);bind(format,"format");
         bits=spin(276,510,58,"Bits",5,8,8);loss=spin(476,510,62,"Error (%)",0,15,5);jxl=spin(664,510,63,"JXL distance",1,15,4);
+        parallel=new Fl_Check_Button(26,448,302,28,"Parallel generate");parallel->value(1);
+        parallel->tooltip("EP: reserve six CPU threads. Off: use at most two threads.");
         facts=btn(820,510,268,"Select verified DICOM details","facts");facts->deactivate();
         output->resizable(outprev);output->end();
         rule=new Fl_Group(16,104,1098,495);
@@ -291,7 +293,7 @@ struct UI {
         if(c=="out_whole"){cmd("out_whole");refresh();return;}
         if(c=="out_remove"){if(fl_choice("Remove this output placement from all frames?","Keep","Remove",nullptr)==1)cmd("out_remove");refresh();return;}
         if(c=="out_reset"){if(fl_choice("Clear output placements and crops? The basal layer and frames will not change.","Keep","Reset layout",nullptr)==1)cmd("out_reset");refresh();return;}
-        if(c=="format"){for(auto*s:{bits,loss,jxl})enable(s,format->value()==0);enable(facts,format->value()==2);return;}
+        if(c=="format"){for(auto*s:{bits,loss,jxl})enable(s,format->value()==0);enable(parallel,format->value()==0);enable(facts,format->value()==2);return;}
         if(!meta())return;std::vector<string> paths;
         if(c=="whole")cmd("whole");
         else if(c=="region")select_region();
@@ -310,7 +312,7 @@ struct UI {
             const char* exts[]={"ep","tiff","dcm"};string ext=string(".")+exts[format->value()],n="mapped"+ext;
             if(!choose("Generate new whole slide",Fl_Native_File_Chooser::BROWSE_SAVE_FILE,("*"+ext).c_str(),paths,n.c_str()))return;
             if(paths[0].size()<=ext.size()||paths[0].substr(paths[0].size()-ext.size())!=ext){say("Use the selected format's extension: "+ext);return;}
-            if(cmd("settings",std::to_string(int(jxl->value())),bits->value(),loss->value())&&cmd("export",paths[0])){
+            if(cmd("parallel","",parallel->value())&&cmd("settings",std::to_string(int(jxl->value())),bits->value(),loss->value())&&cmd("export",paths[0])){
                 exporting=true;body->deactivate();strip->deactivate();cancel->show();say("Exporting...");Fl::add_timeout(.25,poll,this);}return;
         }
         refresh();reveal();
@@ -369,7 +371,7 @@ extern "C" API int manipulator_check(Call c,Paint p,const char* save_path){
         v.call("autofit");v.win.hide();
     }
     u.cmd("close_view");u.select(UI::OUT);if(!u.output->visible()||u.outprev->handle(FL_PUSH))return 51;
-    if(!u.srgb->value()||u.generate->active()||!u.outopen->active())return 56;
+    if(!u.srgb->value()||!u.parallel->value()||u.generate->active()||!u.outopen->active())return 56;
     if(u.titles.size()!=3||u.mergedSource->size()!=1||string(u.mergedSource->text(1))!="Merged slide")return 68;
     u.on("out_whole");if(!u.generate->active()||!u.outalign->active()||u.outobjects->size()!=1)return 57;
     if(!u.cmd("out_open","source"))return 58;

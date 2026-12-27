@@ -170,7 +170,7 @@ def facts_for(project,path):
     if len({i.slide_identifier for i in facts})!=len(facts) or len({(i.patient_identifier,i.patient_name) for i in facts})!=1:
         raise ValueError('Verify distinct slides and matching patient details.')
     return mpp,facts if len(facts)>1 else facts[0]
-def generate(project,target,*,hospital=False,srgb=False,bits=8,loss=5,distance=4,facts=None,check=lambda:None):
+def generate(project,target,*,hospital=False,srgb=False,bits=8,loss=5,distance=4,facts=None,check=lambda:None,parallel_generate=True):
     project.validate_links();p=Path(target);fmt=p.suffix.lower()[1:]
     dest=output_path(p.parent,p.stem,fmt)
     if os.path.lexists(dest):raise FileExistsError('Destination exists; choose a new name.')
@@ -208,7 +208,7 @@ def generate(project,target,*,hospital=False,srgb=False,bits=8,loss=5,distance=4
         else:cap=free-budget['reference_bytes'];budget=dict(budget,output_bytes=min(cap,budget['output_bytes']))
         if cap<=0:raise ValueError('Insufficient space for the mapped slide.')
         with tempfile.TemporaryDirectory(prefix='.ep-mapping-',dir=dest.parent) as t:
-            work=Path(t);report=raster.write(work,NS(format=fmt,bits=bits,loss=loss,distance=distance),dicom=info,budget=budget)
+            work=Path(t);report=raster.write(work,NS(format=fmt,bits=bits,loss=loss,distance=distance,parallel_generate=parallel_generate),dicom=info,budget=budget)
             if report.get('verified') is not True:raise ValueError('Output failed verification.')
             artifact=work/('slide.'+fmt+'.partial')
             files={artifact:report['sha256']} if fmt!='dcm' else {artifact/n:v['sha256'] for n,v in report['files'].items()}

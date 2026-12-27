@@ -7,7 +7,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 PINS = {
     "EasyPath-Viewer": "ad5097c7faa171793cfe995723eaff00d85a10b1",
-    "EasyPath-Converter": "2f5569e6a8f2651c861e914dec68796169166849",
+    "EasyPath-Converter": "37726270840ab3d0e0ecca60e0da9111b3646b81",
 }
 
 def git(repo, *args):

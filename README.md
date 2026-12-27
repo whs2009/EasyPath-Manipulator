@@ -29,6 +29,8 @@ Open the executable on Windows, make the AppImage executable on Ubuntu or CentOS
 6. In **Output** there is one **Merged slide**, not a list of independent layers. Open it to inspect the frames and draw a region that covers the tissue of interest. Add the whole merged slide or one or more crops and arrange them. Moving a crop in Output moves all its frames together. Uncovered areas are white. If the underlying bounds change, reset the output layout and select the crops again.
 7. **Save project** keeps paths, crops, frame order and placements in an `.epmap` file. It does not embed the pixels. **Generate slide** writes a new output. Reopen it and compare the same landmark across frames before sharing the result.
 
+**Parallel generate** is on by default for EP. It uses the logical CPUs available to the process, reserving six where possible. Turning it off limits generation to two threads. At least one is always used. Both modes verify the finished tiles before publishing. TIFF and DICOM are unchanged. In a project export request, set `"parallel_generate": false` to turn it off.
+
 ## Output and input support
 
 | Output | When to choose it |
