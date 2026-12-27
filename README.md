@@ -19,6 +19,29 @@ Use the SHA-256 file in the CentOS row to verify that AppImage, or use the check
 
 Open the executable on Windows, make the AppImage executable on Ubuntu or CentOS, or open the DMG and copy the app to Applications on macOS. Follow your institution's software installation policy.
 
+## What the program creates
+
+Think of a **frame** as a page on a common canvas. Put different stains in separate frames when you want to toggle between corresponding tissue regions. Put multiple fragments in the same frame when you want a single composite layout. Display opacity helps you align the sections; it is not an instruction to bake the preview blend into the output.
+
+| Item | What it contains | What to send |
+|---|---|---|
+| Source slide | Original scan and its companion files | Keep the complete source set for further editing |
+| Project (`.epmap`) | References, crops and geometric placements | Send the project **and** accessible source files to another editor |
+| Generated EP or TIFF | Rendered frames on the common canvas | Send the finished output for independent review |
+| Generated DICOM WSI | Microscopy instances with required section metadata | Transfer the entire output directory, not one instance |
+
+## Before aligning a case
+
+- Choose a reference section with identifiable landmarks distributed across the tissue. Start with a low-magnification overview, then compare structures at the edges as well as the center.
+- Confirm slide orientation, selected planes, scale and color assumptions. A visually plausible central overlap can still leave a distant edge displaced.
+- Use a new project and output name for each revision. Project paths may contain sensitive information; do not post real projects or patient screenshots in public issues.
+
+## Verify and share
+
+Reopen the generated stack in [Viewer](https://github.com/whs2009/EasyPath-Viewer), choose a distinctive landmark, and alternate frames with **Shift+Page Up/Down**. Repeat in several regions and inspect clipped borders. Check that each output frame represents the intended section and that its orientation is correct. If only the first section appears, confirm that you added a second **frame**, not another placement on the same frame.
+
+For an editable handoff, reopen the saved project while the original inputs are still accessible. A standalone output is not a substitute for the project. For independent file-by-file format conversion without registration, use [Converter](https://github.com/whs2009/EasyPath-Converter).
+
 ## Worked example: align H&E with IHC
 
 1. In **Input**, select both slides. Keep companion files beside the originals, for example the data folder of an MRXS slide. For a supported stack, choose the source plane in the layer tab.
@@ -42,6 +65,17 @@ Open the executable on Windows, make the AppImage executable on Ubuntu or CentOS
 General reads supported SVS, NDPI, MRXS, BIF, SCN, EP and supported pyramidal/focal TIFF files. Scanner support depends on the specific file and reader. Recognized NDPI can open through OpenSlide; **Philips PixelEngine and Hamamatsu NDP.read are not included**. Native iSyntax input is not provided by General. Recipients with appropriate vendor authorization may contact the **EasyPath core team** through their institutional channel about the separate Hospital Research edition for Windows or Ubuntu x86-64. No Hospital binaries are distributed in this repository.
 
 **Annotations:** Standalone Manipulator maps slide pixels only. It neither edits original annotation sidecars nor transfers them to the output. Use **Manipulate mapping in EasyPath Server** for frame-specific annotation routing, copying, merging, clipping or replacing annotations.
+
+## The four standalone tools
+
+| Task | Application | Result |
+|---|---|---|
+| Inspect a slide, stack, signal, table or movie | [Viewer](https://github.com/whs2009/EasyPath-Viewer) | Local display and review |
+| Mark regions or record observations | [Annotator](https://github.com/whs2009/EasyPath-Annotator) | Companion files beside the source |
+| Change a slide's storage format | [Converter](https://github.com/whs2009/EasyPath-Converter) | A new EP, pyramidal TIFF or DICOM WSI output |
+| Align serial sections or arrange fragments | [Manipulator](https://github.com/whs2009/EasyPath-Manipulator) | A registered multi-frame slide or montage |
+
+Download the **application** for your operating system, not GitHub's source ZIP. Each packaged tool runs locally without an EasyPath account. Keep originals and companion files together. Use a writable destination for outputs, and treat images, metadata, annotations and exported views as sensitive data.
 
 ## Build and verify
 
